@@ -1,0 +1,3 @@
+PING
+GEN 12 1 1 1 0
+EXIT

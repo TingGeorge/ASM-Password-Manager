@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="appTitle">Password Manager</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="top-nav">
+    <div class="top-nav__brand" data-i18n="appTitle">Password Manager</div>
+    <div class="top-nav__actions">
+      <div class="lang-toggle">
+        <button id="lang-en">EN</button>
+        <button id="lang-zh" class="active">繁中</button>
+      </div>
+      <button id="btn-lock" class="button-secondary hidden" data-i18n="lockVault">Lock Vault</button>
+      <button id="btn-add" class="button-secondary hidden" data-i18n="addEntry">Add Entry</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="ide-mockup-card">
+      <aside class="ide-pane ide-pane--sidebar">
+        <div class="sidebar-header">
+          <input type="text" id="search-input" class="text-input" data-i18n-placeholder="searchPlaceholder" placeholder="Search passwords...">
+        </div>
+        <div class="sidebar-filters" id="category-filters">
+          <button class="badge-pill active" data-category="all" data-i18n="allCategories">All</button>
+          <button class="badge-pill" data-category="general" data-i18n="catGeneral">General</button>
+          <button class="badge-pill" data-category="work" data-i18n="catWork">Work</button>
+          <button class="badge-pill" data-category="personal" data-i18n="catPersonal">Personal</button>
+          <button class="badge-pill" data-category="finance" data-i18n="catFinance">Finance</button>
+        </div>
+        <ul class="entry-list" id="entry-list"></ul>
+      </aside>
+
+      <section class="ide-pane ide-pane--detail" id="detail-pane">
+        <div class="empty-state" id="empty-state">
+          <h2 class="empty-state__title" data-i18n="selectEntry">Select an entry</h2>
+          <p class="empty-state__text" data-i18n="selectEntryHint">Choose a password from the list or add a new entry.</p>
+        </div>
+        <div class="detail-content hidden" id="detail-content">
+          <h2 class="detail-title" id="detail-title"></h2>
+          <div class="feature-card">
+            <div class="field-label" data-i18n="username">Username</div>
+            <div class="field-value" id="detail-username"></div>
+          </div>
+          <div class="feature-card">
+            <div class="field-row">
+              <div>
+                <div class="field-label" data-i18n="password">Password</div>
+                <div class="field-value field-value--code" id="detail-password">••••••••</div>
+              </div>
+              <div>
+                <button class="button-tertiary-text" id="btn-show-password" data-i18n="show">Show</button>
+                <button class="button-tertiary-text" id="btn-copy-password" data-i18n="copy">Copy</button>
+              </div>
+            </div>
+          </div>
+          <div class="feature-card">
+            <div class="field-label" data-i18n="website">Website</div>
+            <div class="field-value" id="detail-website"></div>
+          </div>
+          <div class="feature-card">
+            <div class="field-label" data-i18n="notes">Notes</div>
+            <div class="field-value" id="detail-notes"></div>
+          </div>
+          <div class="detail-actions">
+            <button id="btn-edit" class="button-secondary" data-i18n="edit">Edit</button>
+            <button id="btn-delete" class="button-secondary" data-i18n="delete">Delete</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Setup Vault Modal -->
+  <div class="modal-overlay" id="modal-setup">
+    <div class="modal">
+      <h2 class="modal__title" data-i18n="setupVault">Set Up Vault</h2>
+      <p data-i18n="setupVaultHint">Create a master password to protect your vault.</p>
+      <div class="modal__field">
+        <label data-i18n="masterPassword">Master Password</label>
+        <input type="password" id="setup-password" class="text-input">
+      </div>
+      <div class="modal__field">
+        <label data-i18n="confirmPassword">Confirm Password</label>
+        <input type="password" id="setup-confirm" class="text-input">
+      </div>
+      <p class="error-text hidden" id="setup-error"></p>
+      <div class="modal__actions">
+        <button id="btn-setup-submit" class="button-primary" data-i18n="createVault">Create Vault</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unlock Vault Modal -->
+  <div class="modal-overlay hidden" id="modal-unlock">
+    <div class="modal">
+      <h2 class="modal__title" data-i18n="unlockVault">Unlock Vault</h2>
+      <div class="modal__field">
+        <label data-i18n="masterPassword">Master Password</label>
+        <input type="password" id="unlock-password" class="text-input">
+      </div>
+      <p class="error-text hidden" id="unlock-error"></p>
+      <div class="modal__actions">
+        <button id="btn-unlock-submit" class="button-primary" data-i18n="unlock">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Entry Form Modal -->
+  <div class="modal-overlay hidden" id="modal-entry">
+    <div class="modal">
+      <h2 class="modal__title" id="entry-modal-title" data-i18n="addEntry">Add Entry</h2>
+      <div class="modal__field">
+        <label data-i18n="title">Title</label>
+        <input type="text" id="entry-title" class="text-input">
+      </div>
+      <div class="modal__field">
+        <label data-i18n="username">Username</label>
+        <input type="text" id="entry-username" class="text-input">
+      </div>
+      <div class="modal__field">
+        <label data-i18n="password">Password</label>
+        <div class="input-with-btn">
+          <input type="text" id="entry-password" class="text-input text-input--code">
+          <button id="btn-generate" class="button-primary" data-i18n="generatePassword">Generate Password</button>
+        </div>
+      </div>
+      <div class="modal__field">
+        <label data-i18n="website">Website</label>
+        <input type="text" id="entry-website" class="text-input">
+      </div>
+      <div class="modal__field">
+        <label data-i18n="category">Category</label>
+        <select id="entry-category" class="text-input">
+          <option value="general" data-i18n="catGeneral">General</option>
+          <option value="work" data-i18n="catWork">Work</option>
+          <option value="personal" data-i18n="catPersonal">Personal</option>
+          <option value="finance" data-i18n="catFinance">Finance</option>
+        </select>
+      </div>
+      <div class="modal__field">
+        <label data-i18n="notes">Notes</label>
+        <textarea id="entry-notes" class="text-input"></textarea>
+      </div>
+      <p class="error-text hidden" id="entry-error"></p>
+      <div class="modal__actions">
+        <button id="btn-entry-save" class="button-primary" data-i18n="save">Save</button>
+        <button id="btn-entry-cancel" class="button-secondary" data-i18n="cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generate Password Modal -->
+  <div class="modal-overlay hidden" id="modal-generate">
+    <div class="modal">
+      <h2 class="modal__title" data-i18n="generatePassword">Generate Password</h2>
+      <div class="modal__field">
+        <label data-i18n="length">Length</label>
+        <input type="number" id="gen-length" class="text-input" value="16" min="4" max="64">
+      </div>
+      <div class="checkbox-row">
+        <label><input type="checkbox" id="gen-upper" checked> <span data-i18n="uppercase">Uppercase</span></label>
+        <label><input type="checkbox" id="gen-lower" checked> <span data-i18n="lowercase">Lowercase</span></label>
+        <label><input type="checkbox" id="gen-digits" checked> <span data-i18n="digits">Digits</span></label>
+        <label><input type="checkbox" id="gen-symbols"> <span data-i18n="symbols">Symbols</span></label>
+      </div>
+      <div class="code-block hidden" id="gen-preview"></div>
+      <p class="error-text hidden" id="gen-error"></p>
+      <div class="modal__actions">
+        <button id="btn-gen-run" class="button-primary" data-i18n="generate">Generate</button>
+        <button id="btn-gen-copy" class="button-secondary hidden" data-i18n="copy">Copy</button>
+        <button id="btn-gen-use" class="button-secondary hidden" data-i18n="usePassword">Use in Entry</button>
+        <button id="btn-gen-close" class="button-secondary" data-i18n="close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

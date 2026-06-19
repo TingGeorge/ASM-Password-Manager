@@ -1,0 +1,12 @@
+{
+  "name": "password-manager",
+  "version": "1.0.0",
+  "description": "Password generator and manager with ASM backend",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1"
+  }
+}
